@@ -1,41 +1,1126 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NE555</title>
+  <link rel="stylesheet" href="../dist/reset.css">
+  <link rel="stylesheet" href="../dist/reveal.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold:   #C9A84C;
+      --glt:    #E2C97A;
+      --black:  #08080D;
+      --deep:   #0D0D1A;
+      --card:   #0F0F1E;
+      --bord:   #252545;
+      --wh:     #EDE6D4;
+      --mut:    #6A6A88;
+    }
 
-		<title>reveal.js</title>
+    /* BASE — font-size 28px donne une bonne base lisible sans être trop grand */
+    .reveal {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      font-size: 28px;
+    }
+    .reveal .slides { text-align: left; }
+    .reveal .slides section { padding: 0; overflow: hidden; }
+    .reveal .progress { color: var(--gold); height: 2px; }
+    .reveal .controls { color: var(--gold); }
+    .reveal .slide-number {
+      color: var(--mut); font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6em; background: transparent;
+    }
+    .reveal .slides section.present {
+      animation: revIn 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes revIn {
+      from { opacity:0; transform:translateY(14px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
 
-		<link rel="stylesheet" href="dist/reset.css">
-		<link rel="stylesheet" href="dist/reveal.css">
-		<link rel="stylesheet" href="dist/theme/black.css">
+    /* LAYOUT */
+    .si {
+      width:100%; height:100%;
+      padding: 1.8rem 3.2rem;
+      box-sizing: border-box;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      position: relative;
+      gap: 0;
+    }
+    .si.c { align-items: center; text-align: center; }
 
-		<!-- Theme used for syntax highlighted code -->
-		<link rel="stylesheet" href="plugin/highlight/monokai.css">
-	</head>
-	<body>
-		<div class="reveal">
-			<div class="slides">
-				<section>Slide 1</section>
-				<section data-visibility="hidden">Slide X</section>
-				<section>Slide 2</section>
-			</div>
-		</div>
+    /* DECO */
+    .bar-l {
+      position:absolute; left:0; top:0;
+      width:4px; height:100%;
+      background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+    }
+    .bar-t {
+      position:absolute; top:0; left:0;
+      width:100%; height:3px;
+      background: linear-gradient(90deg, transparent, var(--gold) 25%, var(--gold) 75%, transparent);
+    }
+    .corner-box {
+      position:absolute; width:28px; height:28px;
+    }
+    .corner-box.tl { top:1.2rem; left:1.2rem; border-top:1px solid rgba(201,168,76,0.4); border-left:1px solid rgba(201,168,76,0.4); }
+    .corner-box.tr { top:1.2rem; right:1.2rem; border-top:1px solid rgba(201,168,76,0.4); border-right:1px solid rgba(201,168,76,0.4); }
+    .corner-box.bl { bottom:1.2rem; left:1.2rem; border-bottom:1px solid rgba(201,168,76,0.4); border-left:1px solid rgba(201,168,76,0.4); }
+    .corner-box.br { bottom:1.2rem; right:1.2rem; border-bottom:1px solid rgba(201,168,76,0.4); border-right:1px solid rgba(201,168,76,0.4); }
+    .diam {
+      width:14px; height:14px; background:var(--gold);
+      transform:rotate(45deg); display:inline-block; flex-shrink:0;
+    }
+    .diam.lg { width:22px; height:22px; }
+    .rule { width:50px; height:1px; background:var(--gold); margin:0.5rem 0; }
+    .rule.c { margin:0.5rem auto; }
+    .wm {
+      position:absolute; right:-0.5rem; top:50%; transform:translateY(-50%);
+      font-family:'Cormorant Garamond',serif; font-size:14em; font-weight:700;
+      color:rgba(201,168,76,0.05); line-height:1;
+      user-select:none; pointer-events:none; white-space:nowrap;
+    }
 
-		<script src="dist/reveal.js"></script>
-		<script src="plugin/notes/notes.js"></script>
-		<script src="plugin/markdown/markdown.js"></script>
-		<script src="plugin/highlight/highlight.js"></script>
-		<script>
-			// More info about initialization & config:
-			// - https://revealjs.com/initialization/
-			// - https://revealjs.com/config/
-			Reveal.initialize({
-				hash: true,
+    /* TYPO */
+    .ey {
+      font-family:'Barlow Condensed',sans-serif;
+      font-size:0.6em; font-weight:600; letter-spacing:0.36em;
+      color:var(--gold); text-transform:uppercase;
+      margin-bottom:0.3em;
+    }
+    .hl {
+      font-family:'Cormorant Garamond',serif;
+      font-size:1.85em; font-weight:600;
+      color:var(--wh); line-height:1.1; margin-bottom:0.15em;
+    }
+    .bt {
+      font-family:'Barlow',sans-serif;
+      font-size:0.78em; font-weight:400;
+      color:var(--wh); line-height:1.6;
+    }
+    em.g { color:var(--glt); font-style:normal; font-weight:600; }
 
-				// Learn about plugins: https://revealjs.com/plugins/
-				plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
-			});
-		</script>
-	</body>
+    /* FRAGMENTS */
+    .reveal .fragment { transition: all 0.45s cubic-bezier(0.16,1,0.3,1); }
+    .reveal .fragment.fade-up   { opacity:0; transform:translateY(16px); }
+    .reveal .fragment.fade-up.visible   { opacity:1; transform:translateY(0); }
+    .reveal .fragment.fade-right { opacity:0; transform:translateX(-14px); }
+    .reveal .fragment.fade-right.visible { opacity:1; transform:translateX(0); }
+    .reveal .fragment.fade-left { opacity:0; transform:translateX(14px); }
+    .reveal .fragment.fade-left.visible { opacity:1; transform:translateX(0); }
+    .reveal .fragment.zoom-in   { opacity:0; transform:scale(0.94); }
+    .reveal .fragment.zoom-in.visible   { opacity:1; transform:scale(1); }
+
+    /* CARD generic */
+    .card {
+      background:var(--card); border:1px solid var(--bord);
+      padding:0.85rem 1.1rem; position:relative; overflow:hidden;
+    }
+    .card::before {
+      content:''; position:absolute; left:0; top:0;
+      width:3px; height:100%; background:var(--gold);
+    }
+    .card-t {
+      font-family:'Barlow Condensed',sans-serif;
+      font-size:0.72em; font-weight:600; letter-spacing:0.18em;
+      color:var(--glt); text-transform:uppercase; margin-bottom:0.4rem;
+    }
+
+    /* ── SLIDE 1 ── */
+
+    /* ── SLIDE 2 — HISTOIRE ── */
+    .fact {
+      display:flex; align-items:flex-start; gap:1.2rem;
+      padding:0.75rem 0; border-bottom:1px solid var(--bord);
+    }
+    .fact:last-child { border-bottom:none; }
+    .fn {
+      font-family:'Cormorant Garamond',serif; font-size:1.7em;
+      font-weight:700; color:var(--gold); line-height:1;
+      min-width:1.2rem; flex-shrink:0; padding-top:0.05em;
+    }
+
+    /* ── SLIDE 3 — STATS ── */
+    .sg { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; }
+    .sc {
+      background:var(--card); border:1px solid var(--bord);
+      padding:1.1rem 1.2rem 0.9rem; position:relative; overflow:hidden;
+    }
+    .sc::before { content:''; position:absolute; left:0; top:0; width:3px; height:100%; background:var(--gold); }
+    .sv {
+      font-family:'Cormorant Garamond',serif; font-size:2.6em;
+      font-weight:700; color:var(--glt); line-height:1;
+    }
+    .sl {
+      font-family:'Barlow Condensed',sans-serif; font-size:0.68em;
+      letter-spacing:0.2em; color:var(--mut); text-transform:uppercase; margin-top:0.3rem;
+    }
+
+    /* ── SLIDE 4 — BROCHAGE ── */
+    .pw { display:flex; align-items:center; justify-content:center; gap:1.4rem; margin-top:0.5rem; }
+    .pc { display:flex; flex-direction:column; gap:0.38rem; }
+    .pr { display:flex; align-items:center; gap:0.5rem; }
+    .pc.r .pr { flex-direction:row-reverse; }
+    .pn { font-family:'Cormorant Garamond',serif; font-size:1.2em; font-weight:700; color:var(--gold); min-width:1rem; text-align:center; }
+    .pp { font-family:'Barlow Condensed',sans-serif; font-size:0.72em; font-weight:600; letter-spacing:0.07em; color:var(--wh); min-width:5.2rem; }
+    .pd { font-family:'Barlow',sans-serif; font-size:0.58em; color:var(--mut); min-width:4rem; }
+    .pc.r .pp { text-align:right; }
+    .pc.r .pd { text-align:right; }
+    .pw-wire { width:26px; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); flex-shrink:0; }
+    .pc.r .pw-wire { background:linear-gradient(90deg,var(--gold),transparent); }
+
+    .ic {
+      width:100px; background:#0B0B18;
+      border:2px solid var(--gold);
+      box-shadow:0 0 28px rgba(201,168,76,0.15), inset 0 0 18px rgba(0,0,0,0.8);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:1.6rem 0; gap:0.2rem; position:relative; flex-shrink:0;
+    }
+    .ic-notch {
+      position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+      width:20px; height:16px; background:var(--black);
+      border:2px solid var(--gold); border-top:none; border-radius:0 0 10px 10px;
+    }
+    .ic-lbl { font-family:'Cormorant Garamond',serif; font-size:1.2em; font-weight:700; color:var(--glt); text-align:center; line-height:1.2; }
+    .ic-sub { font-family:'Barlow Condensed',sans-serif; font-size:0.5em; letter-spacing:0.2em; color:var(--mut); margin-top:0.3rem; }
+
+    /* ── SLIDE 5 — ARCH ── */
+    .ag { display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; }
+
+    /* ── SLIDE 6 — CHRONO ── */
+    .ta { background:var(--card); border:1px solid var(--bord); padding:0.85rem 1.1rem; }
+    .tl { font-family:'Barlow Condensed',sans-serif; font-size:0.62em; letter-spacing:0.22em; color:var(--mut); margin-bottom:0.45rem; text-transform:uppercase; }
+    .sr { display:flex; align-items:flex-end; height:52px; }
+    .sh { height:100%; background:rgba(201,168,76,0.18); border:2px solid var(--gold); border-bottom:none; }
+    .slo { height:42%; background:transparent; border:2px solid var(--bord); border-top:none; }
+    .frow { display:flex; gap:0.7rem; margin-top:0.7rem; }
+    .fc { flex:1; background:rgba(201,168,76,0.05); border:1px solid var(--bord); padding:0.6rem 0.85rem; }
+    .fc.hi { border-color:var(--gold); background:rgba(201,168,76,0.08); }
+    .fl { font-family:'Barlow Condensed',sans-serif; font-size:0.62em; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:0.2rem; }
+    .fv { font-family:'Barlow',sans-serif; font-size:0.72em; color:var(--wh); font-style:italic; }
+
+    /* ── SLIDE 7 — MODES ── */
+    .mg { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.8rem; margin-top:0.4rem; }
+    .mc { background:var(--card); border:1px solid var(--bord); padding:1.1rem 1rem; position:relative; overflow:hidden; }
+    .mc::after { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background:var(--gold); }
+    .mn { font-family:'Cormorant Garamond',serif; font-size:2.4em; font-weight:700; color:var(--gold); line-height:1; }
+    .mname { font-family:'Barlow Condensed',sans-serif; font-size:0.8em; font-weight:600; letter-spacing:0.2em; color:var(--wh); text-transform:uppercase; margin:0.35rem 0 0.12rem; }
+    .mtag { font-family:'Barlow',sans-serif; font-size:0.62em; color:var(--gold); font-style:italic; margin-bottom:0.5rem; }
+    .mhr { width:24px; height:1px; background:var(--bord); margin:0.4rem 0; }
+    .mdesc { font-family:'Barlow',sans-serif; font-size:0.65em; color:var(--mut); line-height:1.55; }
+
+    /* ── SLIDE 8 — PWM ── */
+    .pwm-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-top:0.45rem; }
+    .pwm-vis { display:flex; align-items:flex-end; height:46px; margin:0.45rem 0 0.25rem; }
+    .ph { height:100%; background:rgba(201,168,76,0.2); border:1.5px solid var(--gold); border-bottom:none; }
+    .pl { height:38%; background:transparent; border:1.5px solid var(--bord); border-top:none; }
+    .prbar { display:flex; height:8px; border:1px solid var(--bord); overflow:hidden; border-radius:2px; margin-bottom:0.25rem; }
+    .pon { background:var(--gold); }
+    .poff { background:var(--bord); }
+    .prlab { font-family:'Barlow',sans-serif; font-size:0.58em; color:var(--mut); }
+    .prlab span { color:var(--glt); font-weight:600; }
+
+    /* ── SLIDE 9 — HACHEUR ── */
+    .hl-lay { display:flex; gap:1rem; align-items:flex-start; margin-top:0.4rem; }
+    .hl-l { flex:1.05; display:flex; flex-direction:column; gap:0.6rem; }
+    .hl-r { flex:0.95; display:flex; flex-direction:column; gap:0.6rem; }
+    .hs {
+      display:flex; align-items:flex-start; gap:0.65rem;
+      background:var(--card); border:1px solid var(--bord);
+      padding:0.6rem 0.8rem; position:relative; overflow:hidden;
+    }
+    .hs::before { content:''; position:absolute; left:0; top:0; width:3px; height:100%; background:var(--gold); }
+    .sn { font-family:'Cormorant Garamond',serif; font-size:1.4em; font-weight:700; color:var(--gold); line-height:1; flex-shrink:0; }
+    .st { font-family:'Barlow',sans-serif; font-size:0.67em; color:var(--wh); line-height:1.5; }
+    .st strong { color:var(--glt); }
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════ SLIDE 1 — TITRE ═══════════ -->
+<section data-background-color="#08080D" data-transition="fade" data-transition-speed="slow">
+  <div class="si c">
+    <div class="corner-box tl"></div><div class="corner-box tr"></div>
+    <div class="corner-box bl"></div><div class="corner-box br"></div>
+
+    <div class="diam lg" style="margin-bottom:1.2rem;"></div>
+
+    <div style="font-family:'Cormorant Garamond',serif; font-size:4.8em; font-weight:700; color:var(--glt); line-height:1; letter-spacing:0.06em;">NE555</div>
+
+    <div style="width:60px; height:1px; background:var(--gold); margin:0.9rem auto;"></div>
+
+    <!-- Fiche étudiant -->
+    <div style="margin-top:1.2rem; display:inline-flex; align-items:center; gap:1.4rem; padding:0.65rem 2rem; border:1px solid var(--bord); background:rgba(201,168,76,0.04);">
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.5em; font-weight:600; letter-spacing:0.32em; color:var(--gold); text-transform:uppercase; margin-bottom:0.2rem;">Réalisé par</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:0.82em; font-weight:600; color:var(--wh);">Mohamed Amine Abied</div>
+      </div>
+      <div style="width:1px; height:2.2rem; background:var(--bord);"></div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.5em; font-weight:600; letter-spacing:0.32em; color:var(--gold); text-transform:uppercase; margin-bottom:0.2rem;">Classe</div>
+        <div style="font-family:'Barlow',sans-serif; font-size:0.7em; color:var(--wh);">1 STE1</div>
+      </div>
+      <div style="width:1px; height:2.2rem; background:var(--bord);"></div>
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:0.5em; font-weight:600; letter-spacing:0.32em; color:var(--gold); text-transform:uppercase; margin-bottom:0.2rem;">Date</div>
+        <div style="font-family:'Barlow',sans-serif; font-size:0.7em; color:var(--wh);">03 / 03 / 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 2 — HISTOIRE ═══════════ -->
+<section data-background-color="#0D0D1A" data-transition="slide" data-transition-speed="slow">
+  <div class="si">
+    <div class="bar-l"></div>
+    <div class="wm">1971</div>
+    <div class="ey">Histoire</div>
+    <div class="hl">Naissance du NE555</div>
+    <div class="rule"></div>
+    <div class="fact fragment fade-up">
+      <div class="fn">01</div>
+      <div class="bt">Inventé par <em class="g">Hans Camenzind</em> pour Signetics Corporation en <em class="g">1971</em></div>
+    </div>
+    <div class="fact fragment fade-up">
+      <div class="fn">02</div>
+      <div class="bt">Le nom <em class="g">« 555 »</em> vient des trois résistances internes de <em class="g">5 kΩ</em> dans le NE555</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 3 — CHIFFRES CLÉS ═══════════ -->
+<section data-background-color="#08080D" data-transition="slide" data-transition-speed="slow">
+  <div class="si">
+    <div class="bar-t"></div>
+    <div class="ey" style="text-align:center; margin-bottom:0.7rem;">Chiffres clés</div>
+    <div class="sg">
+      <div class="sc fragment fade-up">
+        <div class="sv">1 B +</div>
+        <div class="sl">Unités produites par an</div>
+      </div>
+      <div class="sc fragment fade-up">
+        <div class="sv">50 +</div>
+        <div class="sl">Années de production</div>
+      </div>
+      <div class="sc fragment fade-up">
+        <div class="sv">0.25 $</div>
+        <div class="sl">Coût unitaire moyen</div>
+      </div>
+      <div class="sc fragment fade-up">
+        <div class="sv">∞</div>
+        <div class="sl">Domaines d'application</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 4 — BROCHAGE ═══════════ -->
+<section data-background-color="#0D0D1A" data-transition="fade" data-transition-speed="slow">
+  <div class="si">
+    <div class="ey">Brochage</div>
+    <div class="hl">Configuration des PINS</div>
+    <div class="rule"></div>
+    <div class="pw">
+      <!-- Pins gauche 1–4 -->
+      <div class="pc">
+        <div class="pr fragment fade-right">
+          <div class="pn">1</div>
+          <div><div class="pp">GND</div><div class="pd">Masse</div></div>
+          <div class="pw-wire"></div>
+        </div>
+        <div class="pr fragment fade-right">
+          <div class="pn">2</div>
+          <div><div class="pp">TRIGGER</div><div class="pd">Déclenchement</div></div>
+          <div class="pw-wire"></div>
+        </div>
+        <div class="pr fragment fade-right">
+          <div class="pn">3</div>
+          <div><div class="pp">OUTPUT</div><div class="pd">Sortie</div></div>
+          <div class="pw-wire"></div>
+        </div>
+        <div class="pr fragment fade-right">
+          <div class="pn">4</div>
+          <div><div class="pp">RESET</div><div class="pd">Remise à zéro</div></div>
+          <div class="pw-wire"></div>
+        </div>
+      </div>
+
+      <!-- IC body -->
+      <div class="ic">
+        <div class="ic-notch"></div>
+        <div class="ic-lbl">NE<br>555</div>
+        <div class="ic-sub">DIP-8</div>
+      </div>
+
+      <!--Pins droit 8–5 -->
+<div class="pc r">
+  <div class="pr fragment fade-left">
+    <div class="pn">8</div>
+    <div>
+      <div class="pp" style="text-align:right">VCC</div>
+      <div class="pd" style="text-align:right">Alimentation</div>
+    </div>
+    <div class="pw-wire" style="margin-left:auto;"></div>
+  </div>
+
+  <div class="pr fragment fade-left">
+    <div class="pn">7</div>
+    <div>
+      <div class="pp" style="text-align:right">DISCHARGE</div>
+      <div class="pd" style="text-align:right">Décharge</div>
+    </div>
+    <div class="pw-wire" style="margin-left:auto;"></div>
+  </div>
+
+  <div class="pr fragment fade-left">
+    <div class="pn">6</div>
+    <div>
+      <div class="pp" style="text-align:right">THRESHOLD</div>
+      <div class="pd" style="text-align:right">Seuil haut</div>
+    </div>
+    <div class="pw-wire" style="margin-left:auto;"></div>
+  </div>
+
+  <div class="pr fragment fade-left">
+    <div class="pn">5</div>
+    <div>
+      <div class="pp" style="text-align:right">CTRL</div>
+      <div class="pd" style="text-align:right">Contrôle tension</div>
+    </div>
+    <div class="pw-wire" style="margin-left:auto;"></div>
+  </div>
+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 5 — ARCHITECTURE ═══════════ -->
+<section data-background-color="#08080D" data-transition="slide" data-transition-speed="slow">
+  <div class="si c">
+    <div class="ey">Principe de fonctionnement</div>
+    <div class="hl">Comment fonctionne le NE555 ?</div>
+    <div class="rule"></div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 6 — CHRONOGRAMME ═══════════ -->
+<section data-background-color="#0D0D1A" data-transition="fade" data-transition-speed="slow">
+
+  <style>
+    .chrono-clip {
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Même animation, même durée, même distance exacte pour les deux */
+    @keyframes scrollSignal {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-700px); } /* exactement 1 période × repeat */
+    }
+
+    .anim-out {
+      animation: scrollSignal 2s linear infinite;
+    }
+    .anim-vc {
+      animation: scrollSignal 2s linear infinite;
+    }
+
+    .lbl-hi { animation: lblPulse 2s ease-in-out infinite; }
+    .lbl-lo { animation: lblPulse 2s ease-in-out 1s infinite; }
+    @keyframes lblPulse {
+      0%, 100% { opacity: 0.55; }
+      50%       { opacity: 1; }
+    }
+  </style>
+
+  <div class="si">
+    <div class="bar-l"></div>
+    <div class="hl" style="font-size:1.7em;">Chronogramme de sortie</div>
+    <div class="rule"></div>
+
+    <div class="ta fragment fade-up">
+
+<!-- ── Signal OUT pin 3 ── -->
+  <div class="tl">Signal OUT — pin 3</div>
+
+    <div class="chrono-clip" style="height:56px;">
+      <svg style="width:2100px; height:56px; display:block;"
+       viewBox="0 0 2100 56" xmlns="http://www.w3.org/2000/svg">
+      <g class="anim-out">
+
+      <!-- Période 1 -->
+      <rect x="0" y="2" width="467" height="40"
+            fill="rgba(201,168,76,0.15)"/>
+      <line x1="0"   y1="2" x2="467" y2="2"  stroke="var(--gold)" stroke-width="2"/>
+      <line x1="0"   y1="2" x2="0"   y2="42" stroke="var(--gold)" stroke-width="2"/>
+      <line x1="467" y1="2" x2="467" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <!-- ligne basse LOW -->
+      <line x1="467" y1="56" x2="700" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <!-- montée période suivante -->
+      <line x1="700" y1="56" x2="700" y2="2"  stroke="var(--gold)" stroke-width="2"/>
+
+      <!-- Période 2 -->
+      <rect x="700" y="2" width="467" height="40"
+            fill="rgba(201,168,76,0.15)"/>
+      <line x1="700"  y1="2" x2="1167" y2="2"  stroke="var(--gold)" stroke-width="2"/>
+      <line x1="1167" y1="2" x2="1167" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <line x1="1167" y1="56" x2="1400" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <line x1="1400" y1="56" x2="1400" y2="2"  stroke="var(--gold)" stroke-width="2"/>
+
+      <!-- Période 3 -->
+      <rect x="1400" y="2" width="467" height="40"
+            fill="rgba(201,168,76,0.15)"/>
+      <line x1="1400" y1="2"  x2="1867" y2="2"  stroke="var(--gold)" stroke-width="2"/>
+      <line x1="1867" y1="2"  x2="1867" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <line x1="1867" y1="56" x2="2100" y2="56" stroke="var(--gold)" stroke-width="2"/>
+      <!-- pas de ligne verticale finale à droite -->
+
+      </g>
+      </svg>
+    </div>
+
+      <!-- Labels -->
+      <div style="display:flex; margin-top:0.3rem;">
+        <div style="flex:2.2; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-hi"><span style="color:var(--gold);">t HIGH</span></div>
+        <div style="flex:1;   text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-lo"><span style="color:var(--mut);">t LOW</span></div>
+        <div style="flex:2.2; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-hi"><span style="color:var(--gold);">t HIGH</span></div>
+        <div style="flex:1;   text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-lo"><span style="color:var(--mut);">t LOW</span></div>
+        <div style="flex:2.2; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-hi"><span style="color:var(--gold);">t HIGH</span></div>
+        <div style="flex:1;   text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:0.6em; letter-spacing:0.14em;" class="lbl-lo"><span style="color:var(--mut);">t LOW</span></div>
+      </div>
+
+
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 8 — PWM ═══════════ -->
+<section data-background-color="#0D0D1A" data-transition="slide" data-transition-speed="slow">
+  <div class="si">
+    <div class="bar-l"></div>
+    <div class="ey">Modulation de largeur d'impulsion</div>
+    <div class="hl">Définition — PWM</div>
+    <div class="rule"></div>
+
+    <div class="card fragment fade-up" style="margin-bottom:0.75rem;">
+      <div class="bt" style="font-size:0.77em;">
+        Le <em class="g">PWM (Pulse Width Modulation)</em> consiste à faire varier la <em class="g">largeur des impulsions</em> d'un signal carré de fréquence fixe pour contrôler la <em class="g">puissance moyenne</em> transmise à une charge.
+      </div>
+    </div>
+
+    <div class="pwm-grid">
+      <div class="card fragment fade-up">
+        <div class="card-t">Rapport cyclique 25%</div>
+        <div class="pwm-vis">
+          <div class="ph" style="flex:1"></div><div class="pl" style="flex:3"></div>
+          <div class="ph" style="flex:1"></div><div class="pl" style="flex:3"></div>
+          <div class="ph" style="flex:1"></div><div class="pl" style="flex:3"></div>
+          <div class="ph" style="flex:1"></div><div class="pl" style="flex:3"></div>
+        </div>
+        <div class="prbar"><div class="pon" style="flex:1"></div><div class="poff" style="flex:3"></div></div>
+        <div class="prlab">Puissance : <span>25%</span> — Moteur lent / LED tamisée</div>
+      </div>
+
+      <div class="card fragment fade-up">
+        <div class="card-t">Rapport cyclique 75%</div>
+        <div class="pwm-vis">
+          <div class="ph" style="flex:3"></div><div class="pl" style="flex:1"></div>
+          <div class="ph" style="flex:3"></div><div class="pl" style="flex:1"></div>
+          <div class="ph" style="flex:3"></div><div class="pl" style="flex:1"></div>
+          <div class="ph" style="flex:3"></div><div class="pl" style="flex:1"></div>
+        </div>
+        <div class="prbar"><div class="pon" style="flex:3"></div><div class="poff" style="flex:1"></div></div>
+        <div class="prlab">Puissance : <span>75%</span> — Moteur rapide / LED vive</div>
+      </div>
+
+      <div class="card fragment fade-up" style="border-color:var(--gold);">
+        <div class="card-t">Rapport Cyclique α</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:1.9em; font-weight:700; color:var(--glt); margin:0.25rem 0 0.3rem;">
+          α = t<sub style="font-size:0.55em">ON</sub> / T
+        </div>
+        <div class="prlab">T = période &nbsp;·&nbsp; t<sub>ON</sub> = durée état haut</div>
+      </div>
+
+      <div class="card fragment fade-up">
+        <div class="card-t">Applications</div>
+        <div class="bt" style="font-size:0.65em; margin-top:0.2rem;">
+          → Variateur de vitesse moteur DC<br>
+          → Gradateur de luminosité (LED)<br>
+          → Régulation de température<br>
+          → Alimentation à découpage
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 9 — TRANSISTOR HACHEUR ═══════════ -->
+<section data-background-color="#08080D" data-transition="slide" data-transition-speed="slow">
+  <div class="si" style="padding:1.6rem 3rem;">
+    <div class="bar-t"></div>
+    <div class="ey">Application</div>
+    <div class="hl" style="font-size:1.6em;">Commande d'un Transistor Hacheur par NE555</div>
+    <div class="rule"></div>
+
+    <div class="hl-lay">
+      <!-- Gauche : schéma SVG propre et lisible -->
+      <div class="hl-l">
+        <div class="card fragment fade-up" style="padding:0.7rem 0.6rem;">
+          <!--
+            Schéma :
+            - Générateur (NE555) à gauche → signal carré → base transistor
+            - Transistor NPN au centre
+            - Moteur DC en série avec VCC–collecteur
+            - GND sur émetteur
+          -->
+          <svg viewBox="0 0 460 230" style="width:100%; display:block;" xmlns="http://www.w3.org/2000/svg">
+
+            <!-- ─── COULEURS ─── -->
+            <!-- or = #C9A84C, blanc = #EDE6D4, gris = #6A6A88, fond carte = #0F0F1E -->
+
+            <!-- ═══ VCC en haut ═══ -->
+            <line x1="280" y1="10" x2="280" y2="30" stroke="#C9A84C" stroke-width="2"/>
+            <text x="272" y="9" font-family="Barlow Condensed" font-size="11" fill="#C9A84C" text-anchor="middle">VCC</text>
+
+            <!-- ═══ MOTEUR (rectangle arrondi) ═══ -->
+            <rect x="240" y="30" width="80" height="44" rx="6" fill="#0F0F1E" stroke="#C9A84C" stroke-width="2"/>
+            <text x="280" y="51" font-family="Barlow Condensed" font-size="13" font-weight="700" fill="#EDE6D4" text-anchor="middle">MOTEUR</text>
+            <text x="280" y="66" font-family="Barlow Condensed" font-size="9" fill="#6A6A88" text-anchor="middle">Charge DC</text>
+
+            <!-- fil moteur bas → collecteur transistor -->
+            <line x1="280" y1="74" x2="280" y2="105" stroke="#C9A84C" stroke-width="2"/>
+
+            <!-- ═══ TRANSISTOR NPN ═══ -->
+            <!-- Corps cercle -->
+            <circle cx="280" cy="130" r="26" fill="#0C0C1C" stroke="#C9A84C" stroke-width="2"/>
+
+            <!-- Collecteur (haut) -->
+            <line x1="280" y1="104" x2="280" y2="110" stroke="#C9A84C" stroke-width="2"/>
+            <!-- Symbole NPN interne : ligne verticale Collecteur-Emetteur -->
+            <line x1="280" y1="112" x2="280" y2="148" stroke="#EDE6D4" stroke-width="1.8"/>
+            <!-- Base (gauche) -->
+            <line x1="254" y1="130" x2="270" y2="130" stroke="#E2C97A" stroke-width="2.2"/>
+            <!-- Flèche collecteur (diagonale vers ligne C-E) -->
+            <line x1="270" y1="130" x2="280" y2="120" stroke="#EDE6D4" stroke-width="1.5"/>
+            <!-- Flèche émetteur avec pointe (NPN) -->
+            <line x1="270" y1="130" x2="280" y2="140" stroke="#EDE6D4" stroke-width="1.5"/>
+            <!-- Pointe de flèche émetteur -->
+            <polygon points="280,140 274,134 276,142" fill="#EDE6D4"/>
+            <!-- Label BJT NPN -->
+            <text x="310" y="126" font-family="Barlow Condensed" font-size="10" fill="#6A6A88">Transistor</text>
+
+            <!-- Emetteur (bas) -->
+            <line x1="280" y1="156" x2="280" y2="180" stroke="#6A6A88" stroke-width="2"/>
+
+            <!-- ═══ GND ═══ -->
+            <line x1="260" y1="180" x2="300" y2="180" stroke="#6A6A88" stroke-width="2"/>
+            <line x1="266" y1="186" x2="294" y2="186" stroke="#6A6A88" stroke-width="1.5"/>
+            <line x1="272" y1="192" x2="288" y2="192" stroke="#6A6A88" stroke-width="1"/>
+            <text x="280" y="206" font-family="Barlow Condensed" font-size="10" fill="#6A6A88" text-anchor="middle">GND</text>
+
+            <!-- ═══ NE555 GÉNÉRATEUR (gauche) ═══ -->
+            <rect x="20" y="102" width="90" height="56" rx="5" fill="#0F0F1E" stroke="#C9A84C" stroke-width="2"/>
+            <text x="65" y="132" font-family="Cormorant Garamond" font-size="14" font-weight="700" fill="#E2C97A" text-anchor="middle">NE555</text>
+            <text x="65" y="148" font-family="Barlow Condensed" font-size="8" fill="#6A6A88" text-anchor="middle">Astable / PWM</text>
+
+            <!-- Fil sortie NE555 → base transistor -->
+            <line x1="110" y1="130" x2="254" y2="130" stroke="#E2C97A" stroke-width="2"/>
+
+            <!-- Label signal -->
+            <text x="182" y="116" font-family="Barlow Condensed" font-size="9" fill="#E2C97A" text-anchor="middle">Signal PWM</text>
+
+          </svg>
+        </div>
+      </div>
+
+      <!-- Droite : étapes -->
+      <div class="hl-r">
+        <div class="hs fragment fade-up">
+          <div class="sn">1</div>
+          <div class="st">NE555 génère un signal <strong>PWM</strong> sur sa sortie (pin 3)</div>
+        </div>
+        <div class="hs fragment fade-up">
+          <div class="sn">2</div>
+          <div class="st">Le signal attaque la <strong>base (B)</strong> du transistor</div>
+        </div>
+        <div class="hs fragment fade-up">
+          <div class="sn">3</div>
+          <div class="st">Signal <strong>HIGH</strong> → transistor <strong>saturé</strong> → courant traverse le moteur</div>
+        </div>
+        <div class="hs fragment fade-up">
+          <div class="sn">4</div>
+          <div class="st">Signal <strong>LOW</strong> → transistor <strong>bloqué</strong> → circuit du moteur ouvert</div>
+        </div>
+        <div class="fragment fade-up" style="background:rgba(201,168,76,0.06); border:1px solid var(--bord); padding:0.7rem 0.9rem; display:flex; gap:0.9rem; text-align:center;">
+          <div style="flex:1;">
+            <div style="font-family:'Cormorant Garamond',serif; font-size:1.6em; font-weight:700; color:var(--glt);">α ↑</div>
+            <div style="font-family:'Barlow',sans-serif; font-size:0.58em; color:var(--mut); margin-top:0.1rem;">Moteur rapide</div>
+          </div>
+          <div style="width:1px; background:var(--bord);"></div>
+          <div style="flex:1;">
+            <div style="font-family:'Cormorant Garamond',serif; font-size:1.6em; font-weight:700; color:var(--mut);">α ↓</div>
+            <div style="font-family:'Barlow',sans-serif; font-size:0.58em; color:var(--mut); margin-top:0.1rem;">Moteur lent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--SLIDE PONT H-->
+
+<section data-background-color="#08080D" data-transition="slide" data-transition-speed="slow">
+
+  <style>
+    /* ── PONT EN H — styles ───────────────────── */
+
+    /* Layout principal : schéma gauche, explication droite */
+    .hbridge-layout {
+      display: flex;
+      gap: 1.4rem;
+      align-items: stretch;
+      margin-top: 0.4rem;
+      flex: 1;
+    }
+    .hbridge-left  { flex: 1.1; display: flex; flex-direction: column; gap: 0.6rem; }
+    .hbridge-right { flex: 0.9; display: flex; flex-direction: column; gap: 0.55rem; }
+
+    /* Sélecteur de mode : boutons AVANT / ARRIÈRE */
+    .mode-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+    }
+    .mode-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6em; font-weight: 600;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--bord);
+      background: transparent;
+      color: var(--mut);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .mode-btn.active {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.1);
+      color: var(--glt);
+    }
+
+    /* Schéma SVG du pont en H */
+    .hbridge-svg-box {
+      background: var(--card);
+      border: 1px solid var(--bord);
+      padding: 0.6rem;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Transistors actifs — surbrillance */
+    .sw { transition: opacity 0.4s ease, filter 0.4s ease; }
+    .sw.off { opacity: 0.25; filter: saturate(0); }
+    .sw.on  { opacity: 1;    filter: none; }
+
+    /* Courant animé — chemin de la flèche */
+    .current-path {
+      stroke-dasharray: 12 8;
+      stroke-dashoffset: 0;
+      animation: currentFlow 0.6s linear infinite;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .current-path.active { opacity: 1; }
+    @keyframes currentFlow {
+      to { stroke-dashoffset: -20; }
+    }
+
+    /* Flèche rotation moteur */
+    .motor-arrow {
+      transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;
+      transform-origin: 50% 50%;
+      transform-box: fill-box;
+    }
+    .motor-arrow.fwd { opacity: 1; }
+    .motor-arrow.rev { opacity: 1; }
+    .motor-arrow.hidden { opacity: 0; }
+
+    /* Étapes droite */
+    .hb-step {
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      background: var(--card); border: 1px solid var(--bord);
+      padding: 0.55rem 0.8rem; position: relative; overflow: hidden;
+    }
+    .hb-step::before {
+      content: ''; position: absolute; left: 0; top: 0;
+      width: 3px; height: 100%; background: var(--gold);
+    }
+    .hb-step-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3em; font-weight: 700; color: var(--gold);
+      line-height: 1; flex-shrink: 0;
+    }
+    .hb-step-txt {
+      font-family: 'Barlow', sans-serif;
+      font-size: 0.67em; color: var(--wh); line-height: 1.5;
+    }
+    .hb-step-txt strong { color: var(--glt); }
+
+    /* Tableau comparatif */
+    .hb-table {
+      background: var(--card); border: 1px solid var(--bord);
+      overflow: hidden; margin-top: auto;
+    }
+    .hb-row {
+      display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+      border-bottom: 1px solid var(--bord);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6em; letter-spacing: 0.1em;
+    }
+    .hb-row:last-child { border-bottom: none; }
+    .hb-cell {
+      padding: 0.4rem 0.5rem;
+      border-right: 1px solid var(--bord);
+      text-align: center;
+    }
+    .hb-cell:last-child { border-right: none; }
+    .hb-row.header .hb-cell { color: var(--gold); font-weight: 700; background: rgba(201,168,76,0.06); }
+    .hb-cell.on-cell  { color: #4EC9B0; font-weight: 600; }
+    .hb-cell.off-cell { color: var(--mut); }
+    .hb-cell.res-cell { color: var(--glt); font-weight: 600; }
+
+    /* Badge mode actif */
+    .mode-badge {
+      display: inline-block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.6em; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid;
+      transition: all 0.4s ease;
+    }
+    #badge-text { transition: all 0.4s ease; }
+  </style>
+
+  <div class="si" style="padding:1.6rem 3rem;">
+    <div class="bar-t"></div>
+    <div class="ey">Application</div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.15rem;">
+      <div class="hl" style="font-size:1.6em; margin:0;">Pont en H — Inversion de sens</div>
+      <!-- Badge mode actif -->
+      <div class="mode-badge" id="mode-badge"
+           style="color:var(--glt); border-color:var(--gold); background:rgba(201,168,76,0.08);">
+        <span id="badge-text">⟶ SENS AVANT</span>
+      </div>
+    </div>
+    <div class="rule"></div>
+
+    <div class="hbridge-layout">
+
+      <!-- ════ GAUCHE : schéma SVG ════ -->
+      <div class="hbridge-left">
+
+        <!-- Boutons AVANT / ARRIÈRE -->
+        <div class="mode-selector">
+          <button class="mode-btn active" onclick="setMode('fwd')">⟶ Sens avant</button>
+          <button class="mode-btn"        onclick="setMode('rev')">⟵ Sens arrière</button>
+          <button class="mode-btn"        onclick="setMode('stop')">⏹ Stop</button>
+        </div>
+
+        <!-- Schéma pont en H -->
+        <div class="hbridge-svg-box">
+          <svg id="hbridge-svg" viewBox="0 0 340 240" style="width:200%; max-height:400px;"
+               xmlns="http://www.w3.org/2000/svg">
+
+            <!-- ── Rail VCC (haut) ── -->
+            <line x1="20" y1="25" x2="320" y2="25" stroke="#C9A84C" stroke-width="2"/>
+            <text x="160" y="17" font-family="Barlow Condensed" font-size="11"
+                  fill="#C9A84C" text-anchor="middle" font-weight="700">+ VCC</text>
+
+            <!-- ── Rail GND (bas) ── -->
+            <line x1="20" y1="215" x2="320" y2="215" stroke="#6A6A88" stroke-width="2"/>
+            <text x="160" y="228" font-family="Barlow Condensed" font-size="11"
+                  fill="#6A6A88" text-anchor="middle">GND</text>
+
+            <!-- ════ TRANSISTOR Q1 (haut gauche) ════ -->
+            <g class="sw" id="q1">
+              <!-- Collecteur → VCC -->
+              <line x1="80" y1="25" x2="80" y2="68" stroke="#C9A84C" stroke-width="2"/>
+              <!-- Corps -->
+              <circle cx="80" cy="85" r="18" fill="#0C0C1C" stroke="#C9A84C" stroke-width="1.8"/>
+              <text x="80" y="89" font-family="Barlow Condensed" font-size="10"
+                    fill="#E2C97A" text-anchor="middle" font-weight="700">Q1</text>
+              <!-- Emetteur → nœud gauche -->
+              <line x1="80" y1="103" x2="80" y2="130" stroke="#C9A84C" stroke-width="2"/>
+            </g>
+
+            <!-- ════ TRANSISTOR Q2 (bas gauche) ════ -->
+            <g class="sw" id="q2">
+              <!-- Collecteur → nœud gauche -->
+              <line x1="80" y1="130" x2="80" y2="157" stroke="#6A6A88" stroke-width="2"/>
+              <!-- Corps -->
+              <circle cx="80" cy="173" r="18" fill="#0C0C1C" stroke="#6A6A88" stroke-width="1.8"/>
+              <text x="80" y="177" font-family="Barlow Condensed" font-size="10"
+                    fill="#EDE6D4" text-anchor="middle" font-weight="700">Q2</text>
+              <!-- Emetteur → GND -->
+              <line x1="80" y1="191" x2="80" y2="215" stroke="#6A6A88" stroke-width="2"/>
+            </g>
+
+            <!-- ════ TRANSISTOR Q3 (haut droite) ════ -->
+            <g class="sw" id="q3">
+              <!-- Collecteur → VCC -->
+              <line x1="260" y1="25" x2="260" y2="68" stroke="#C9A84C" stroke-width="2"/>
+              <!-- Corps -->
+              <circle cx="260" cy="85" r="18" fill="#0C0C1C" stroke="#C9A84C" stroke-width="1.8"/>
+              <text x="260" y="89" font-family="Barlow Condensed" font-size="10"
+                    fill="#E2C97A" text-anchor="middle" font-weight="700">Q3</text>
+              <!-- Emetteur → nœud droite -->
+              <line x1="260" y1="103" x2="260" y2="130" stroke="#C9A84C" stroke-width="2"/>
+            </g>
+
+            <!-- ════ TRANSISTOR Q4 (bas droite) ════ -->
+            <g class="sw" id="q4">
+              <!-- Collecteur → nœud droite -->
+              <line x1="260" y1="130" x2="260" y2="157" stroke="#6A6A88" stroke-width="2"/>
+              <!-- Corps -->
+              <circle cx="260" cy="173" r="18" fill="#0C0C1C" stroke="#6A6A88" stroke-width="1.8"/>
+              <text x="260" y="177" font-family="Barlow Condensed" font-size="10"
+                    fill="#EDE6D4" text-anchor="middle" font-weight="700">Q4</text>
+              <!-- Emetteur → GND -->
+              <line x1="260" y1="191" x2="260" y2="215" stroke="#6A6A88" stroke-width="2"/>
+            </g>
+
+            <!-- ── Fil nœud gauche → moteur ── -->
+            <line x1="80"  y1="130" x2="130" y2="130" stroke="#EDE6D4" stroke-width="1.8"/>
+            <!-- ── Fil nœud droite → moteur ── -->
+            <line x1="210" y1="130" x2="260" y2="130" stroke="#EDE6D4" stroke-width="1.8"/>
+
+            <!-- ════ MOTEUR (centre) ════ -->
+            <rect x="130" y="108" width="80" height="44" rx="8"
+                  fill="#0F0F1E" stroke="#C9A84C" stroke-width="2"/>
+            <text x="170" y="128" font-family="Barlow Condensed" font-size="12"
+                  fill="#E2C97A" text-anchor="middle" font-weight="700">M</text>
+            <text x="170" y="142" font-family="Barlow Condensed" font-size="8"
+                  fill="#6A6A88" text-anchor="middle">MOTEUR</text>
+
+            <!-- Flèche rotation moteur sens avant → droite -->
+            <g id="arrow-fwd" class="motor-arrow fwd">
+            <!-- Arc de gauche vers droite -->
+            <path d="M155,104 Q170,93 185,104" fill="none" stroke="#4EC9B0" stroke-width="2"/>
+            <!-- Pointe à DROITE -->
+            <polygon points="185,104 178,99 180,107" fill="#4EC9B0"/>
+            </g>
+
+            <!-- Flèche rotation moteur sens arrière ← gauche -->
+            <g id="arrow-rev" class="motor-arrow hidden">
+            <!-- Arc de droite vers gauche — sens inversé -->
+            <path d="M185,104 Q170,93 155,104" fill="none" stroke="#F48C8C" stroke-width="2"/>
+            <!-- Pointe à GAUCHE -->
+            <polygon points="155,104 162,99 160,107" fill="#F48C8C"/>
+            </g>
+
+            <!-- ════ CHEMIN DE COURANT AVANT (Q1 + Q4) ════ -->
+            <!-- VCC → Q1 → moteur → Q4 → GND -->
+            <path id="current-fwd"
+              class="current-path"
+              d="M80,25 L80,68 M80,103 L80,130 L130,130 M210,130 L260,130 L260,157 L260,215"
+              stroke="#4EC9B0" stroke-width="3" fill="none"
+              stroke-linecap="round"/>
+
+            <!-- ════ CHEMIN DE COURANT ARRIÈRE (Q3 + Q2) ════ -->
+            <!-- VCC → Q3 → moteur → Q2 → GND -->
+            <path id="current-rev"
+              class="current-path"
+              d="M260,25 L260,68 M260,103 L260,130 L210,130 M130,130 L80,130 L80,157 L80,215"
+              stroke="#F48C8C" stroke-width="3" fill="none"
+              stroke-linecap="round"/>
+
+            <!-- Labels Q1-Q4 -->
+            <text x="100" y="88" font-family="Barlow Condensed" font-size="8" fill="#6A6A88">(haut G)</text>
+            <text x="100" y="176" font-family="Barlow Condensed" font-size="8" fill="#6A6A88">(bas G)</text>
+            <text x="238" y="88" font-family="Barlow Condensed" font-size="8" fill="#6A6A88" text-anchor="end">(haut D)</text>
+            <text x="238" y="176" font-family="Barlow Condensed" font-size="8" fill="#6A6A88" text-anchor="end">(bas D)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ════ DROITE : explication ════ -->
+      <div class="hbridge-right">
+
+        <div class="hb-step fragment fade-up">
+          <div class="hb-step-num">①</div>
+          <div class="hb-step-txt">
+            Le <strong>pont en H</strong> est un circuit composé de <strong>4 transistors</strong>
+            organisés en pont autour du moteur — 2 en haut (VCC), 2 en bas (GND)
+          </div>
+        </div>
+
+        <div class="hb-step fragment fade-up">
+          <div class="hb-step-num">②</div>
+          <div class="hb-step-txt">
+            <strong>Sens avant</strong> → Q1 + Q4 passants :
+            le courant va de gauche à droite dans le moteur
+          </div>
+        </div>
+
+        <div class="hb-step fragment fade-up">
+          <div class="hb-step-num">③</div>
+          <div class="hb-step-txt">
+            <strong>Sens arrière</strong> → Q3 + Q2 passants :
+            le courant va de droite à gauche → <strong>inversion du sens</strong>
+          </div>
+        </div>
+
+        <div class="hb-step fragment fade-up">
+          <div class="hb-step-num">④</div>
+          <div class="hb-step-txt">
+            <strong>⚠ Jamais</strong> Q1+Q2 ou Q3+Q4 ensemble →
+            court-circuit direct entre VCC et GND
+          </div>
+        </div>
+
+        <!-- Tableau vérité -->
+        <div class="hb-table fragment fade-up">
+          <div class="hb-row header">
+            <div class="hb-cell">Q1</div>
+            <div class="hb-cell">Q2</div>
+            <div class="hb-cell">Q3</div>
+            <div class="hb-cell">Q4</div>
+            <div class="hb-cell">Résultat</div>
+          </div>
+          <div class="hb-row">
+            <div class="hb-cell on-cell">ON</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell on-cell">ON</div>
+            <div class="hb-cell res-cell">⟶ Avant</div>
+          </div>
+          <div class="hb-row">
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell on-cell">ON</div>
+            <div class="hb-cell on-cell">ON</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell" style="color:#F48C8C; font-weight:600;">⟵ Arrière</div>
+          </div>
+          <div class="hb-row">
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell off-cell">off</div>
+            <div class="hb-cell off-cell">⏹ Stop</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setMode(mode) {
+      // Boutons
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const q1 = document.getElementById('q1');
+      const q2 = document.getElementById('q2');
+      const q3 = document.getElementById('q3');
+      const q4 = document.getElementById('q4');
+      const cfwd = document.getElementById('current-fwd');
+      const crev = document.getElementById('current-rev');
+      const afwd = document.getElementById('arrow-fwd');
+      const arev = document.getElementById('arrow-rev');
+      const badge = document.getElementById('mode-badge');
+      const badgeTxt = document.getElementById('badge-text');
+
+      // Reset tout
+      [q1,q2,q3,q4].forEach(q => { q.classList.remove('on','off'); });
+      [cfwd,crev].forEach(p => p.classList.remove('active'));
+      [afwd,arev].forEach(a => { a.classList.remove('fwd','rev'); a.classList.add('hidden'); });
+
+      if (mode === 'fwd') {
+        q1.classList.add('on');  q4.classList.add('on');
+        q2.classList.add('off'); q3.classList.add('off');
+        cfwd.classList.add('active');
+        afwd.classList.remove('hidden'); afwd.classList.add('fwd');
+        badge.style.color = 'var(--glt)';
+        badge.style.borderColor = 'var(--gold)';
+        badge.style.background = 'rgba(201,168,76,0.08)';
+        badgeTxt.textContent = '⟶ SENS AVANT';
+      } else if (mode === 'rev') {
+        q3.classList.add('on');  q2.classList.add('on');
+        q1.classList.add('off'); q4.classList.add('off');
+        crev.classList.add('active');
+        arev.classList.remove('hidden'); arev.classList.add('rev');
+        badge.style.color = '#F48C8C';
+        badge.style.borderColor = '#F48C8C';
+        badge.style.background = 'rgba(244,140,140,0.06)';
+        badgeTxt.textContent = '⟵ SENS ARRIÈRE';
+      } else {
+        [q1,q2,q3,q4].forEach(q => q.classList.add('off'));
+        badge.style.color = 'var(--mut)';
+        badge.style.borderColor = 'var(--bord)';
+        badge.style.background = 'transparent';
+        badgeTxt.textContent = '⏹ STOP';
+      }
+    }
+
+    // Init : sens avant par défaut
+    document.addEventListener('DOMContentLoaded', () => setMode('fwd'));
+  </script>
+
+</section>
+
+<!-- ═══════════ SLIDE 10 — FIN ═══════════ -->
+<section data-background-color="#08080D" data-transition="fade" data-transition-speed="slow">
+  <div class="si c">
+    <div class="corner-box tl"></div><div class="corner-box tr"></div>
+    <div class="corner-box bl"></div><div class="corner-box br"></div>
+    <div class="diam" style="margin-bottom:1.4rem; opacity:0.55;"></div>
+    <div style="font-family:'Cormorant Garamond',serif; font-size:3.8em; font-weight:300; color:var(--wh); letter-spacing:0.08em;">
+      Questions ?
+    </div>
+    <div style="width:44px; height:1px; background:var(--gold); margin:1.2rem auto;"></div>
+    <div style="font-family:'Barlow',sans-serif; font-size:0.58em; font-weight:300; color:var(--mut); letter-spacing:0.32em; text-transform:uppercase;">
+      Mohamed Amine Abied &nbsp;·&nbsp; 1STE1 &nbsp;·&nbsp; 03/03/2026
+    </div>
+  </div>
+</section>
+
+
+</div>
+</div>
+
+<script src="../dist/reveal.js"></script>
+<script src="../plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    transition: 'fade',
+    transitionSpeed: 'slow',
+    backgroundTransition: 'fade',
+    controls: true,
+    controlsLayout: 'bottom-right',
+    progress: true,
+    slideNumber: true,
+    center: true,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    plugins: [ RevealNotes ],
+    keyboard: true,
+  });
+</script>
+</body>
 </html>
