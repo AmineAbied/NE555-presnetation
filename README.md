@@ -1,3 +1,29 @@
+# NE555 Presentation
+
+An interactive presentation about the NE555 timer circuit, built with [Reveal.js](https://revealjs.com/).
+
+## 📋 Topics Covered
+- NE555 overview and pinout
+- Key formulas and timing calculations
+- Practical applications and circuits
+
+## 🚀 Run Locally
+```bash
+git clone git@github.com:AmineAbied/NE555-presnetation.git
+cd NE555-presnetation
+```
+
+Then install Reveal.js dependencies:
+```bash
+npm install
+npm start
+```
+
+Then open your browser at `http://localhost:8000`
+
+> **Note:** Requires [Node.js](https://nodejs.org/) to be installed.
+
+## 🛠️ Built With
 <p align="center">
   <a href="https://revealjs.com">
   <img src="https://hakim-static.s3.amazonaws.com/reveal-js/logo/v1/reveal-black-text-sticker.png" alt="reveal.js" width="500">
@@ -25,6 +51,3 @@ Want to create reveal.js presentation in a graphical editor? Try <https://slides
 - 🎬 [Watch the reveal.js video course (paid)](https://revealjs.com/course)
 
 --- 
-<div align="center">
-  MIT licensed | Copyright © 2011-2026 Hakim El Hattab, https://hakim.se
-</div>
